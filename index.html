@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Watch movies, TV shows, and live TV streams on the ultimate Prime Video Clone streaming platform. Built with vanilla HTML, CSS, and JS.">
+  <title>Prime Video - Watch Movies, TV Shows, and Live TV</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Favicon Logo -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-left">
+        <!-- Logo -->
+        <a href="#" class="logo-link" id="logo">
+          <svg class="pv-logo" viewBox="0 0 160 36" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="24" fill="#FFFFFF" font-family="'Outfit', sans-serif" font-weight="800" font-size="24">prime</text>
+            <text x="60" y="24" fill="#00A8E1" font-family="'Outfit', sans-serif" font-weight="400" font-size="24">video</text>
+            <!-- Blue smile curve & arrow -->
+            <path d="M4 29c15 4 35 4 52 0l2 2c-18 5-40 5-56 0l2-2z" fill="#00A8E1" />
+            <path d="M58 31l-3-2.5.5-.5 3.5 2.5-1 .5z" fill="#00A8E1" />
+          </svg>
+        </a>
+
+        <!-- Dynamic Browse Menu (Visible to Logged-in/Simulated users) -->
+        <nav class="browse-menu" id="browseMenu">
+          <ul class="nav-links">
+            <li class="active"><a href="#" data-page="home">Home</a></li>
+            <li><a href="#" data-page="store">Store</a></li>
+            <li><a href="#" data-page="live">Live TV</a></li>
+            <li><a href="#" data-page="categories">Categories</a></li>
+            <li><a href="#" data-page="watchlist">My Stuff</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Navigation Right Controls -->
+      <div class="nav-right">
+        <!-- Search bar -->
+        <div class="search-box">
+          <button class="search-btn" aria-label="Search">
+            <i class="fas fa-search"></i>
+          </button>
+          <input type="text" id="searchInput" placeholder="Search movies, TV shows..." autocomplete="off">
+          <button class="search-clear-btn" id="searchClearBtn" style="display: none;">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Mode Indicator / Watchlist Count -->
+        <div class="watchlist-indicator" id="watchlistIndicator" style="display: none;">
+          <i class="fas fa-bell"></i>
+          <span class="badge" id="watchlistBadge">0</span>
+        </div>
+
+        <!-- Auth Controls -->
+        <button class="btn btn-primary btn-sm login-btn" id="authBtn">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Background Slider -->
+  <section class="hero-slider" id="heroSlider">
+    <!-- Slider items will be loaded dynamically via JS -->
+    <div class="slider-wrapper" id="sliderWrapper"></div>
+
+    <!-- Slider Controls -->
+    <button class="slider-arrow prev-arrow" id="heroPrevBtn" aria-label="Previous Slide">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="slider-arrow next-arrow" id="heroNextBtn" aria-label="Next Slide">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+
+    <!-- Slider Dots indicator -->
+    <div class="slider-dots" id="sliderDots"></div>
+  </section>
+
+  <!-- Main Content Body -->
+  <main class="main-content">
+
+    <!-- Search Results View (Hidden by default) -->
+    <section class="content-section" id="searchResultsSection" style="display: none;">
+      <h2 class="section-title">Search Results <span class="search-query-text" id="searchQueryText"></span></h2>
+      <div class="carousel-container">
+        <div class="movie-grid" id="searchResultsGrid">
+          <!-- Dynamically loaded card items -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Home/Browse View -->
+    <div id="defaultBrowseView">
+
+      <!-- Watchlist Section ("My Stuff") -->
+      <section class="content-section" id="watchlistSection" style="display: none;">
+        <h2 class="section-title">My Stuff <span class="subtitle">Your Watchlist</span></h2>
+        <div class="carousel-container">
+          <button class="carousel-btn prev-btn" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+          <div class="carousel-track" id="watchlistTrack">
+            <!-- Watchlist cards dynamic load -->
+          </div>
+          <button class="carousel-btn next-btn" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- Row: Prime Originals -->
+      <section class="content-section" id="originalsSection">
+        <h2 class="section-title"><span class="highlight-brand">prime</span> Originals</h2>
+        <div class="carousel-container">
+          <button class="carousel-btn prev-btn" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+          <div class="carousel-track" id="originalsTrack">
+            <!-- Dynamically populated -->
+          </div>
+          <button class="carousel-btn next-btn" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- Banner: Rent or Buy new release movies -->
+      <section class="promo-banner rent-buy-banner">
+        <div class="promo-content">
+          <div class="promo-badge">RENT OR BUY</div>
+          <h2 class="promo-heading">New release movies</h2>
+          <p class="promo-desc">Rent or buy the latest blockbusters, direct from cinema release. No Prime membership
+            required.</p>
+          <button class="btn btn-primary" id="promoRentBtn">Explore Store</button>
+        </div>
+        <div class="promo-fade"></div>
+      </section>
+
+      <!-- Row: Trending Movies -->
+      <section class="content-section" id="trendingMoviesSection">
+        <h2 class="section-title">Trending Movies</h2>
+        <div class="carousel-container">
+          <button class="carousel-btn prev-btn" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+          <div class="carousel-track" id="trendingMoviesTrack">
+            <!-- Dynamically populated -->
+          </div>
+          <button class="carousel-btn next-btn" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- Banner: Prime Video Channels -->
+      <section class="promo-banner channels-banner">
+        <div class="promo-content">
+          <div class="promo-badge">PRIME VIDEO CHANNELS</div>
+          <h2 class="promo-heading">Your favorite channels all in one place</h2>
+          <p class="promo-desc">Subscribe to premium add-on channels like Max, Paramount+, MGM+, Starz, and more. Cancel
+            anytime.</p>
+          <button class="btn btn-primary" id="promoChannelsBtn">See Channels</button>
+        </div>
+        <div class="promo-fade"></div>
+      </section>
+
+      <!-- Row: Top TV Shows -->
+      <section class="content-section" id="topTvSection">
+        <h2 class="section-title">Popular TV Series</h2>
+        <div class="carousel-container">
+          <button class="carousel-btn prev-btn" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+          <div class="carousel-track" id="topTvTrack">
+            <!-- Dynamically populated -->
+          </div>
+          <button class="carousel-btn next-btn" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- Row: Action & Sci-Fi -->
+      <section class="content-section" id="sciFiSection">
+        <h2 class="section-title">Action & Sci-Fi Thrillers</h2>
+        <div class="carousel-container">
+          <button class="carousel-btn prev-btn" aria-label="Scroll left"><i class="fas fa-chevron-left"></i></button>
+          <div class="carousel-track" id="sciFiTrack">
+            <!-- Dynamically populated -->
+          </div>
+          <button class="carousel-btn next-btn" aria-label="Scroll right"><i class="fas fa-chevron-right"></i></button>
+        </div>
+      </section>
+
+      <!-- Interactive FAQ Accordion -->
+      <section class="faq-section">
+        <h2 class="section-title text-center">Frequently Asked Questions</h2>
+        <div class="faq-container">
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>What is Prime Video?</span>
+              <i class="fas fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Prime Video is a premium streaming service from Amazon offering thousands of movies, TV shows, and
+                award-winning Amazon Originals. Prime members enjoy unlimited streaming as part of their Prime
+                membership benefits.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>How do I rent or buy movies?</span>
+              <i class="fas fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>You can rent or buy select titles without a Prime membership. Renting gives you 30 days to start
+                watching a video and 48 hours to finish once started. Buying allows you to watch the video as many times
+                as you like.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>What channels are available?</span>
+              <i class="fas fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Prime members can customize their streaming catalog by subscribing to individual premium channels,
+                including Paramount+, Max, Starz, MGM+, and Shudder. There are no long-term contracts, and you can
+                cancel anytime.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>How do I watch offline?</span>
+              <i class="fas fa-plus"></i>
+            </button>
+            <div class="faq-answer">
+              <p>Simply download the Prime Video app on your iPhone, iPad, tablet, or Android device. Select a movie or
+                show and click the "Download" button to save it locally for offline viewing during flights, commutes, or
+                when no Wi-Fi is available.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Movie/TV Detail Modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-container">
+      <button class="modal-close-btn" id="closeDetailModal" aria-label="Close modal">
+        <i class="fas fa-times"></i>
+      </button>
+
+      <!-- Hero Top Backdrop Section -->
+      <div class="modal-hero">
+        <img src="" alt="" class="modal-backdrop" id="modalBackdrop">
+        <div class="modal-hero-gradient"></div>
+        <div class="modal-hero-content">
+          <div class="modal-prime-badge" id="modalPrimeBadge">
+            <i class="fas fa-check"></i> <span class="highlight-brand">prime</span> INCLUDED
+          </div>
+          <h1 class="modal-title" id="modalTitle">Movie Title</h1>
+
+          <!-- Modal Actions buttons -->
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-lg" id="modalPlayBtn">
+              <i class="fas fa-play"></i> Watch Now
+            </button>
+            <button class="btn btn-secondary btn-lg" id="modalTrailerBtn">
+              <i class="fas fa-video"></i> Trailer
+            </button>
+            <button class="btn-circle btn-lg" id="modalWatchlistBtn" title="Add to Watchlist">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Bottom Information Section -->
+      <div class="modal-details">
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="synopsis">Synopsis</button>
+          <button class="tab-btn" data-tab="cast">Cast & Details</button>
+          <button class="tab-btn" data-tab="reviews">Reviews</button>
+        </div>
+
+        <div class="tab-content active" id="tab-synopsis">
+          <div class="metadata-row">
+            <span class="badge-rating"><i class="fas fa-star text-gold"></i> <span id="modalRating">8.5</span></span>
+            <span class="meta-item" id="modalYear">2023</span>
+            <span class="meta-item badge-age" id="modalAgeRating">16+</span>
+            <span class="meta-item" id="modalDuration">2h 15m</span>
+            <span class="meta-item" id="modalType">Movie</span>
+            <span class="badge-hd">UHD</span>
+            <span class="badge-hdr">HDR</span>
+          </div>
+          <p class="modal-description" id="modalDescription">A description of the movie.</p>
+          <div class="genres-row" id="modalGenres">
+            <!-- Genre pills -->
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-cast">
+          <div class="details-grid">
+            <div class="details-col">
+              <h3>Cast</h3>
+              <p id="modalCastList">Actor 1, Actor 2, Actor 3</p>
+            </div>
+            <div class="details-col">
+              <h3>Director</h3>
+              <p id="modalDirector">Director Name</p>
+            </div>
+            <div class="details-col">
+              <h3>Audio Languages</h3>
+              <p>English (Stereo, Dolby 5.1), Español, Français, Deutsch</p>
+            </div>
+            <div class="details-col">
+              <h3>Subtitles</h3>
+              <p>English [CC], Español, Français, Português</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-reviews">
+          <div class="reviews-container">
+            <div class="review-stats">
+              <div class="stat-score">
+                <span class="score-num" id="modalReviewsRating">4.7</span>
+                <span class="score-stars">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star-half-alt"></i>
+                </span>
+                <span class="review-count">Global Ratings</span>
+              </div>
+              <div class="review-meter">
+                <div class="meter-row"><span>5 Star</span>
+                  <div class="bar-bg">
+                    <div class="bar-fill" style="width: 78%;"></div>
+                  </div><span>78%</span>
+                </div>
+                <div class="meter-row"><span>4 Star</span>
+                  <div class="bar-bg">
+                    <div class="bar-fill" style="width: 14%;"></div>
+                  </div><span>14%</span>
+                </div>
+                <div class="meter-row"><span>3 Star</span>
+                  <div class="bar-bg">
+                    <div class="bar-fill" style="width: 5%;"></div>
+                  </div><span>5%</span>
+                </div>
+                <div class="meter-row"><span>2 Star</span>
+                  <div class="bar-bg">
+                    <div class="bar-fill" style="width: 2%;"></div>
+                  </div><span>2%</span>
+                </div>
+                <div class="meter-row"><span>1 Star</span>
+                  <div class="bar-bg">
+                    <div class="bar-fill" style="width: 1%;"></div>
+                  </div><span>1%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-list">
+              <div class="user-review">
+                <div class="review-header">
+                  <span class="reviewer-avatar">J</span>
+                  <div class="reviewer-info">
+                    <span class="reviewer-name">John D.</span>
+                    <span class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span>
+                  </div>
+                  <span class="review-date">3 days ago</span>
+                </div>
+                <h4 class="review-title">Absolutely breathtaking and authentic!</h4>
+                <p class="review-body">Must watch. The cinematography, performance, and pacing was top notch. A classic
+                  that I will re-watch many times.</p>
+              </div>
+              <div class="user-review">
+                <div class="review-header">
+                  <span class="reviewer-avatar">S</span>
+                  <div class="reviewer-info">
+                    <span class="reviewer-name">Sarah K.</span>
+                    <span class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></span>
+                  </div>
+                  <span class="review-date">1 week ago</span>
+                </div>
+                <h4 class="review-title">Great performances, slightly slow build up.</h4>
+                <p class="review-body">The story is very compelling, and the actors do an outstanding job. It dragging
+                  slightly in the middle, but the ending makes up for it entirely.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="related-titles-section">
+          <h3>Customers also watched</h3>
+          <div class="related-grid" id="modalRelatedGrid">
+            <!-- Dynamically filled with related movie cards -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Immersive Video Player Overlay -->
+  <div class="player-overlay" id="videoPlayerOverlay">
+    <div class="player-container">
+
+      <!-- Video Element -->
+      <video class="main-video-player" id="mainVideoPlayer" playsinline>
+        <source src="" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+
+      <!-- Video Control Bar Overlay -->
+      <div class="player-controls-overlay">
+
+        <!-- Top controls (Back button, Title) -->
+        <div class="player-header">
+          <button class="player-back-btn" id="playerCloseBtn" aria-label="Exit Player">
+            <i class="fas fa-arrow-left"></i> Exit
+          </button>
+          <div class="player-title-info">
+            <span class="badge-prime-logo"><span class="highlight-brand">prime</span> video</span>
+            <span class="player-video-title" id="playerVideoTitle">Movie Title</span>
+          </div>
+          <div class="player-header-actions">
+            <button class="player-btn-icon" title="Subtitles"><i class="far fa-closed-captioning"></i></button>
+            <button class="player-btn-icon" title="Info"><i class="fas fa-info-circle"></i></button>
+          </div>
+        </div>
+
+        <!-- Middle Centered Play/Pause Trigger Ripple -->
+        <div class="player-middle-actions" id="playerMiddleOverlay">
+          <button class="player-huge-play-btn" id="playerHugePlayBtn" aria-label="Play">
+            <i class="fas fa-play"></i>
+          </button>
+        </div>
+
+        <!-- Bottom Control Bar -->
+        <div class="player-controls-bottom">
+          <!-- Progress Bar & Seeker -->
+          <div class="player-progress-container">
+            <span class="time-display elapsed" id="playerTimeElapsed">00:00</span>
+            <div class="player-progress-bar" id="playerProgressBar">
+              <div class="progress-buffered" id="playerProgressBuffered"></div>
+              <div class="progress-current" id="playerProgressCurrent"></div>
+              <div class="progress-handle" id="playerProgressHandle"></div>
+            </div>
+            <span class="time-display duration" id="playerTimeDuration">00:00</span>
+          </div>
+
+          <!-- Bottom Actions Row -->
+          <div class="player-actions-row">
+            <!-- Left Side controls -->
+            <div class="controls-left">
+              <button class="player-control-btn" id="playerPlayPauseBtn" aria-label="Play">
+                <i class="fas fa-play"></i>
+              </button>
+              <button class="player-control-btn" id="playerRewindBtn" title="Rewind 10s">
+                <i class="fas fa-backward-step"></i>
+              </button>
+              <button class="player-control-btn" id="playerForwardBtn" title="Forward 10s">
+                <i class="fas fa-forward-step"></i>
+              </button>
+
+              <!-- Volume Control -->
+              <div class="player-volume-container">
+                <button class="player-control-btn" id="playerMuteBtn" aria-label="Mute">
+                  <i class="fas fa-volume-up"></i>
+                </button>
+                <div class="volume-slider-bar" id="volumeSliderBar">
+                  <div class="volume-slider-fill" id="volumeSliderFill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side controls -->
+            <div class="controls-right">
+              <!-- Playback Speed -->
+              <div class="speed-selector-container">
+                <button class="player-control-btn speed-btn" id="playerSpeedBtn" title="Playback Speed">1.0x</button>
+                <div class="speed-dropdown" id="playerSpeedDropdown">
+                  <button data-speed="0.5">0.5x</button>
+                  <button class="active" data-speed="1.0">1.0x (Normal)</button>
+                  <button data-speed="1.25">1.25x</button>
+                  <button data-speed="1.5">1.5x</button>
+                  <button data-speed="2.0">2.0x</button>
+                </div>
+              </div>
+
+              <!-- Picture in Picture -->
+              <button class="player-control-btn" id="playerPipBtn" title="Picture-in-Picture">
+                <i class="fas fa-clone"></i>
+              </button>
+
+              <!-- Full Screen -->
+              <button class="player-control-btn" id="playerFullscreenBtn" title="Fullscreen">
+                <i class="fas fa-expand"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <svg class="pv-logo" viewBox="0 0 160 36" xmlns="http://www.w3.org/2000/svg">
+          <text x="0" y="24" fill="#8197a4" font-family="'Outfit', sans-serif" font-weight="800" font-size="24">prime</text>
+          <text x="60" y="24" fill="#8197a4" font-family="'Outfit', sans-serif" font-weight="400" font-size="24">video</text>
+          <!-- Muted smile curve & arrow -->
+          <path d="M4 29c15 4 35 4 52 0l2 2c-18 5-40 5-56 0l2-2z" fill="#8197a4" />
+          <path d="M58 31l-3-2.5.5-.5 3.5 2.5-1 .5z" fill="#8197a4" />
+        </svg>
+      </div>
+      <div class="footer-links">
+        <a href="#">Terms and Privacy Notice</a>
+        <a href="#">Send us feedback</a>
+        <a href="#">Help</a>
+      </div>
+      <p class="footer-text">© 1996-2026, Amazon.com, Inc. or its affiliates. Simulated Prime Video OTT Clone. All
+        rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- App Main Scripts -->
+  <script src="app.js"></script>
+</body>
+
+</html>
